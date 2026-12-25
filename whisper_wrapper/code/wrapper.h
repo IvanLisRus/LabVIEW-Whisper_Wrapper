@@ -23,7 +23,7 @@ extern "C" {
 #define WHISPER_WRAP_ERR_BUF_SMALL   -6
 #define WHISPER_WRAP_ERR_VAD_MODEL   -7
 
-// 1. Управление сессией
+// 1. Управление сессией и параметрами модели
 EXPORT_API int32_t Whisper_CreateSession(
     const char* model_path,
     uint64_t*   out_session
@@ -33,8 +33,23 @@ EXPORT_API void Whisper_DestroySession(
     uint64_t session
 );
 
+// Возвращает 1, если модель мультиязычная, 0 — если только английская.
+// В out_buf записывает список поддерживаемых ISO-кодов через запятую ("en,zh,de,...,ru").
+EXPORT_API int32_t Whisper_GetSupportedLanguages(
+    uint64_t session,
+    char*    out_buf,
+    int32_t  buf_size,
+    int32_t* out_required_size
+);
+
+// Задает начальную подсказку (словарь терминов, аббревиатур, контекст) в UTF-8.
+// Передайте пустую строку "", чтобы сбросить подсказку.
+EXPORT_API int32_t Whisper_SetInitialPrompt(
+    uint64_t    session,
+    const char* prompt
+);
+
 // 2. Настройка Silero VAD (0 - выключен, 1 - включен)
-// Если числовые параметры <= 0, применяются значения по умолчанию из whisper.cpp
 EXPORT_API int32_t Whisper_ConfigureVAD(
     uint64_t    session,
     int32_t     enable_vad,
@@ -48,8 +63,6 @@ EXPORT_API int32_t Whisper_ConfigureVAD(
 );
 
 // 3. Распознавание для файлов и однократных записей
-// translate: 0 - транскрибация на языке оригинала, 1 - перевод на английский
-// no_context: 1 - отключить перенос контекста между 30с окнами (защита от зацикливания на длинных файлах)
 EXPORT_API int32_t Whisper_ProcessSamples(
     uint64_t     session,
     const float* samples,
@@ -72,8 +85,6 @@ EXPORT_API int32_t Whisper_ProcessWavFile(
 );
 
 // 4. Потоковый режим (Real-time захват с микрофона)
-// Накапливает входящие порции звука (16 кГц, моно) во внутреннем буфере и запускает распознавание,
-// когда накопилось min_chunk_ms звука. Возвращает количество новых распознанных сегментов.
 EXPORT_API int32_t Whisper_StreamPushAudio(
     uint64_t     session,
     const float* samples,
@@ -86,11 +97,33 @@ EXPORT_API int32_t Whisper_StreamPushAudio(
     int32_t*     out_num_segments
 );
 
+// Принудительно распознает остаток аудио в буфере при остановке записи (кнопка Stop)
+EXPORT_API int32_t Whisper_StreamFlush(
+    uint64_t    session,
+    const char* language,
+    int32_t     n_threads,
+    int32_t     translate,
+    int32_t*    out_num_segments
+);
+
 EXPORT_API int32_t Whisper_StreamReset(
     uint64_t session
 );
 
-// 5. Извлечение результатов (UTF-8)
+// 5. Вспомогательная обработка аудио для LabVIEW
+// Сводит многоканальный/стерео interleaved массив float (например, 44100/48000 Гц)
+// в моно 16000 Гц. Вызовите с out_samples = NULL / out_capacity = 0, чтобы узнать нужный размер.
+EXPORT_API int32_t Whisper_ResampleTo16k(
+    const float* in_samples,
+    int32_t      in_frames,
+    int32_t      in_sample_rate,
+    int32_t      in_channels,
+    float*       out_samples,
+    int32_t      out_capacity,
+    int32_t*     out_frames
+);
+
+// 6. Извлечение результатов (UTF-8)
 EXPORT_API int32_t Whisper_GetFullText(
     uint64_t session,
     char*    out_buf,
@@ -108,7 +141,7 @@ EXPORT_API int32_t Whisper_GetSegment(
     int32_t* out_required_size
 );
 
-// 6. Диагностика
+// 7. Диагностика
 EXPORT_API int32_t Whisper_GetLastError(
     uint64_t session,
     char*    out_buf,
