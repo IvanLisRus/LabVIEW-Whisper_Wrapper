@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             platform: linux-x64
             output_dir: whisper_wrapper/x64_linux
             file_name: libwhisper_wrapper.so
@@ -37,11 +37,11 @@ jobs:
 
       - name: Configure CMake (Linux)
         if: runner.os == 'Linux'
-        run: cmake -S whisper_wrapper/code -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S whisper_wrapper/code -B build -DCMAKE_BUILD_TYPE=Release -DGGML_OPENMP=OFF
 
       - name: Configure CMake (Windows)
         if: runner.os == 'Windows'
-        run: cmake -S whisper_wrapper/code -B build -A x64
+        run: cmake -S whisper_wrapper/code -B build -A x64 -DGGML_OPENMP=OFF
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -55,7 +55,7 @@ jobs:
 
   commit-binaries:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
