@@ -1,6 +1,6 @@
 # LabVIEW Whisper Wrapper (`whisper.cpp`)
 
-Кроссплатформенная C-обертка над [ggml-org/whisper.cpp](https://github.com) для распознавания речи (Speech-to-Text) на **CPU** в среде **LabVIEW** (через **Call Library Function Node**) под **Windows x64** и **Linux x64**.
+Кроссплатформенная C-обертка над [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) для распознавания речи (Speech-to-Text) на **CPU** в среде **LabVIEW** (через **Call Library Function Node**) под **Windows x64** и **Linux x64**.
 
 ## Возможности
 * **Автономность (Zero external dependencies):** движок `whisper.cpp` и `ggml` вшиты статически внутрь `whisper_wrapper.dll` (Windows x64) и `libwhisper_wrapper.so` (Linux x64).
@@ -11,40 +11,6 @@
 * **Встроенный детектор речи (Silero VAD):** аппаратно-независимая фильтрация тишины перед запуском декодера Whisper.
 * **Встроенный ресемплер:** сведение многоканального звука (Stereo -> Mono) и передискретизация в 16 кГц силами библиотеки.
 * **Потокобезопасность:** каждая сессия защищена внутренним мьютексом (`std::mutex`).
-
----
-
-## Структура репозитория
-
-```text
-whisper_wrapper/
-├── .github/workflows/build.yml      # Автоматическая сборка Win64 и Linux64 в GitHub Actions
-├── third_party/whisper.cpp/         # Сабмодуль ggml-org/whisper.cpp
-├── ggml/                            # Локальная папка для весов моделей (.bin, в .gitignore)
-│   ├── ggml-base.bin
-│   └── ggml-silero-v6.2.0.bin
-└── whisper_wrapper/
-    ├── code/                        # Исходный код обертки (CMakeLists.txt, wrapper.h, wrapper.cpp, dr_wav.h)
-    ├── labview/                     # Исходники VI / SubVI для LabVIEW
-    ├── x64_linux/                   # Собранная библиотека libwhisper_wrapper.so
-    └── x64_windows/                 # Собранная библиотека whisper_wrapper.dll
-```
-
----
-
-## Сборка
-
-### Автоматическая сборка через GitHub Actions
-При каждом `push` изменений в `whisper_wrapper/code/**` или запуске вручную во вкладке **Actions**:
-1. Параллельно запускаются нативные раннеры `ubuntu-22.04` (совместимость с `glibc >= 2.35`) и `windows-latest` (MSVC, статический рантайм `/MT`).
-2. Готовые библиотеки `libwhisper_wrapper.so` и `whisper_wrapper.dll` автоматически коммитятся в `whisper_wrapper/x64_linux/` и `whisper_wrapper/x64_windows/`.
-
-### Локальная сборка (Linux / Windows)
-```bash
-git submodule update --init --recursive
-cmake -S whisper_wrapper/code -B build -DCMAKE_BUILD_TYPE=Release -DGGML_OPENMP=OFF
-cmake --build build --config Release --parallel
-```
 
 ---
 
