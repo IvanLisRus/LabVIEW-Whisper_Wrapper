@@ -2,6 +2,9 @@
 
 Кроссплатформенная C-обертка над [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) для распознавания речи (Speech-to-Text) на **CPU** в среде **LabVIEW** (через **Call Library Function Node**) под **Windows x64** и **Linux x64**.
 
+## Важно!
+Для использования, скачайте и разместите модель в папку **ggml** (https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.bin). Можно использовать другую модель, но тогда необходимо поправить автоматически вычисляемый путь к бинарному файлу.
+
 ## Возможности
 * **Автономность (Zero external dependencies):** движок `whisper.cpp` и `ggml` вшиты статически внутрь `whisper_wrapper.dll` (Windows x64) и `libwhisper_wrapper.so` (Linux x64).
 * **Оптимизация под CPU:** задействованы векторные инструкции `AVX`, `AVX2`, `FMA` при отключенном `-march=native` для переносимости между разными x64-процессорами.
