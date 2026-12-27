@@ -1,3 +1,2 @@
-build/
-ggml/*.bin
-!ggml/.gitkeep
+
+ggml/ggml-base.bin
